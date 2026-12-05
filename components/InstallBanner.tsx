@@ -1,13 +1,19 @@
 import React, { useEffect, useState } from 'react';
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
+
 const InstallBanner: React.FC = () => {
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const onBeforeInstall = (e: any) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
+    const onBeforeInstall = (event: Event) => {
+      const installEvent = event as BeforeInstallPromptEvent;
+      installEvent.preventDefault();
+      setDeferredPrompt(installEvent);
       setVisible(true);
     };
 
@@ -16,12 +22,12 @@ const InstallBanner: React.FC = () => {
       setDeferredPrompt(null);
     };
 
-    window.addEventListener('beforeinstallprompt', onBeforeInstall as EventListener);
-    window.addEventListener('appinstalled', onInstalled as EventListener);
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onInstalled);
 
     return () => {
-      window.removeEventListener('beforeinstallprompt', onBeforeInstall as EventListener);
-      window.removeEventListener('appinstalled', onInstalled as EventListener);
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onInstalled);
     };
   }, []);
 
@@ -29,12 +35,10 @@ const InstallBanner: React.FC = () => {
 
   const handleInstallClick = async () => {
     if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    const choice = await deferredPrompt.userChoice;
-    if (choice && choice.outcome === 'accepted') {
-      setVisible(false);
-      setDeferredPrompt(null);
-    }
+    await deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    setVisible(false);
+    setDeferredPrompt(null);
   };
 
   const handleDismiss = () => {
