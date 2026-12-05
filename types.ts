@@ -4,6 +4,7 @@ export interface Team {
   shortName: string;
   primaryColor: string;
   addedAt: number;
+  category?: Category;
 }
 
 export type Category = 'BOYS' | 'GIRLS';
@@ -18,7 +19,17 @@ export interface Match {
   played: boolean;
   leg: 1 | 2;
   category: Category;
+  stage?: TournamentStage;
+  group?: string;
+  matchNumber?: number;
 }
+
+export type TournamentStage =
+  | 'GROUP'
+  | 'ROUND_OF_16'
+  | 'QUARTER_FINAL'
+  | 'SEMI_FINAL'
+  | 'FINAL';
 
 export interface Standing {
   teamId: string;
